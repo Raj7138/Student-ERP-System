@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0f2f5; /* Lighter background */
+            background-image: radial-gradient(#e6e9ed 1px, transparent 1px),
+                              radial-gradient(#e6e9ed 1px, transparent 1px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 15px; /* More rounded corners */
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); /* Stronger, softer shadow */
+        }
+
+        h2 {
+            color: #2c3e50;
+            font-size: 2.8em; /* Larger title */
+            margin-bottom: 35px;
+            text-align: center;
+            padding-bottom: 20px;
+            position: relative;
+        }
+        h2::after { /* Animated underline for the main title */
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background-color: #007bff;
+            border-radius: 2px;
+            transition: width 0.3s ease; /* Smooth transition for width */
+        }
+        h2:hover::after {
+            width: 150px; /* Expand underline on hover */
+        }
+
+
+        h3 {
+            color: #34495e;
+            font-size: 2em; /* Larger subheading */
+            margin-top: 50px; /* More spacing */
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ebf0f5; /* Lighter border */
+            padding-bottom: 12px;
+        }
+
+        /* --- Card Styling --- */
+        .card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+            padding: 30px;
+            margin-bottom: 35px; /* More spacing between cards */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #e0e6ed; /* Subtle border */
+        }
+
+        .card:hover {
+            transform: translateY(-5px); /* Lift effect */
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12); /* Stronger shadow */
+        }
+
+        /* --- Form Section (Upload Notes) --- */
+        .form-section {
+            padding: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px; /* More space between form elements */
+            align-items: center;
+            justify-content: center; /* Center items for better layout */
+            margin-bottom: 30px;
+        }
+
+        .form-section input[type="text"] {
+            flex-grow: 1;
+            padding: 14px 18px; /* More padding */
+            border: 1px solid #ced4da;
+            border-radius: 8px; /* More rounded */
+            font-size: 1.05em;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            max-width: 350px; /* Adjust max-width */
+        }
+        .form-section input[type="text"]:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.25);
+        }
+
+        /* Custom File Input Styling */
+        .file-input-wrapper {
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        .file-input-wrapper .custom-file-button {
+            background-color: #6c757d; /* Grey button for file select */
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-input-wrapper .custom-file-button:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .file-input-wrapper .custom-file-button:active {
+            background-color: #495057;
+            transform: translateY(0);
+        }
+
+        .form-section button[type="submit"] {
+            background-color: #28a745; /* Green upload button */
+            padding: 14px 30px; /* Larger padding */
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-section button[type="submit"]:hover {
+            background-color: #218838;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        .form-section button[type="submit"]:active {
+            background-color: #1e7e34;
+            transform: translateY(0);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* --- Table Styling --- */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px; /* More space between rows */
+            margin-top: 25px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 18px 25px; /* More padding */
+            border: none;
+            font-size: 0.98em;
+        }
+
+        th {
+            background-color: #e9f0f7; /* Lighter header background */
+            color: #555;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 2px solid #d0dae6;
+        }
+        th:first-child { border-top-left-radius: 10px; } /* More rounded */
+        th:last-child { border-top-right-radius: 10px; }
+
+        tr {
+            background-color: #fff;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06); /* Slightly stronger initial shadow */
+            border-radius: 10px; /* More rounded */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        tr:hover {
+            transform: translateY(-5px); /* More pronounced lift */
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12); /* Stronger shadow on hover */
+        }
+
+        td {
+            border-bottom: 1px solid #f5f5f5; /* Lighter border */
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr td:first-child { border-bottom-left-radius: 10px; }
+        tr td:last-child { border-bottom-right-radius: 10px; }
+
+        td form {
+            display: flex;
+            gap: 12px; /* More space */
+            align-items: center;
+        }
+
+        td input[type="number"] {
+            width: 90px; /* Slightly wider */
+            padding: 10px 12px; /* More padding */
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        td input[type="number"]:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+        }
+
+        td button {
+            background-color: #17a2b8; /* Info blue for update */
+            color: white;
+            padding: 10px 18px; /* More padding */
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 500;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        td button:hover {
+            background-color: #138496;
+            transform: translateY(-2px);
+        }
+        td button:active {
+            background-color: #117a8b;
+            transform: translateY(0);
+        }
+
+        /* --- List Styling (Notes and Assignments) --- */
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        ul li {
+            background-color: #fdfdfd;
+            border: 1px solid #e0e6ed;
+            border-left: 5px solid transparent; /* For hover effect */
+            padding: 15px 25px; /* More padding */
+            margin-bottom: 12px; /* More spacing */
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px; /* More space between elements */
+            transition: all 0.3s ease; /* Smooth transition for all properties */
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03); /* Subtle initial shadow */
+        }
+
+        ul li:hover {
+            transform: translateX(5px); /* Slide effect */
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); /* Stronger shadow on hover */
+            border-left: 5px solid #007bff; /* Highlight on hover */
+        }
+
+        ul li span, ul li a {
+            color: #444;
+            font-size: 1em;
+        }
+
+        ul li a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        ul li a:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+
+        .assignment-info-group {
+            display: flex;
+            gap: 20px; /* More space */
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .assignment-info-group span {
+            color: #666;
+            font-size: 0.95em;
+        }
+        .assignment-info-group .student-name {
+            font-weight: 600;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Teacher Dashboard</h2>
+
+        <div class="card">
+            <h3>Upload New Notes</h3>
+            <form th:action="@{/teacher/upload-notes}" method="post" enctype="multipart/form-data" class="form-section">
+                <div class="file-input-wrapper">
+                    <input type="file" name="file" id="notesFile" required />
+                    <label for="notesFile" class="custom-file-button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-file-earmark-arrow-up" viewBox="0 0 16 16">
+                            <path d="M10.854 6.146a.5.5 0 0 1 0-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L10.5 3.707V9.5a.5.5 0 0 1-1 0V3.707L7.646 6.146a.5.5 0 0 1-.708-.708l3-3z"/>
+                            <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                        </svg>
+                        Choose Notes File
+                    </label>
+                </div>
+                <input type="text" name="description" placeholder="Enter description for notes" required />
+                <button type="submit">Upload Notes</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Manage Students</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Attendance</th>
+                        <th>Update Attendance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="s : ${students}">
+                        <td th:text="${s.name}"></td>
+                        <td th:text="${s.email}"></td>
+                        <td th:text="${s.attendance} + '%'"></td>
+                        <td>
+                            <form method="post" th:action="@{/teacher/update-attendance}">
+                                <input type="hidden" name="studentId" th:value="${s.id}" />
+                                <input type="number" name="attendance" min="0" max="100" th:value="${s.attendance}" required />
+                                <button type="submit">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>All Uploaded Notes</h3>
+            <ul>
+                <li th:each="n : ${notes}">
+                    <span th:text="${n.filename}"></span> -
+                    <a th:href="@{'/uploads/notes/' + ${n.filename}}" target="_blank">View File</a>
+                    <span th:text="${n.description}"></span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Submitted Assignments</h3>
+            <ul>
+                <li th:each="a : ${assignments}">
+                    <div class="assignment-info-group">
+                        <span class="student-name" th:text="${a.student.name}">Student Name</span>
+                        <a th:href="@{'/uploads/assignments/' + ${a.fileName}}" th:text="${a.fileName}" target="_blank"></a>
+                        <span>Submitted on: <span th:text="${a.uploadDate}"></span></span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Script for dynamic file input display for notes upload
+            const notesFileInput = document.getElementById('notesFile');
+            const customFileButton = notesFileInput.nextElementSibling; // The label element
+
+            notesFileInput.addEventListener('change', function() {
+                if (this.files && this.files.length > 0) {
+                    customFileButton.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-file-earmark-check" viewBox="0 0 16 16">
+                            <path d="M10.854 7.854a.5.5 0 0 0-.708 0L7.5 10.293 6.354 9.146a.5.5 0 1 0-.708.708l1.5 1.5a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0 0-.708z"/>
+                            <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                        </svg>
+                        ${this.files[0].name}
+                    `;
+                    customFileButton.style.backgroundColor = '#28a745'; /* Green when file is selected */
+                } else {
+                    customFileButton.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-file-earmark-arrow-up" viewBox="0 0 16 16">
+                            <path d="M10.854 6.146a.5.5 0 0 1 0-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L10.5 3.707V9.5a.5.5 0 0 1-1 0V3.707L7.646 6.146a.5.5 0 0 1-.708-.708l3-3z"/>
+                            <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                        </svg>
+                        Choose Notes File
+                    `;
+                    customFileButton.style.backgroundColor = '#6c757d'; /* Reset to grey */
+                }
+            });
+        });
+    </script>
+</body>
+</html>
